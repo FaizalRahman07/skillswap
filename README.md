@@ -206,6 +206,29 @@ Copy `backend/.env.example` to `backend/.env` and adjust as needed.
   `SQLAlchemy==2.0.36`, which works in those environments. Remove the pin on a
   machine without that restriction.
 
+## Deploying to Vercel
+
+The repo root contains a `vercel.json` that deploys both parts as services in a
+single Vercel project:
+
+- `backend` (FastAPI) is reachable publicly only under `/api/*`.
+- `frontend` (Vite) serves the SPA and all other paths.
+- No service bindings are required because the browser calls the API through the
+  public `/api` rewrite. The Vite frontend is static and makes no server-side
+  calls to the backend.
+
+Set these environment variables in the Vercel project:
+
+| Variable       | Required | Notes                                                        |
+| -------------- | -------- | ------------------------------------------------------------ |
+| `SECRET_KEY`   | Yes      | Long random JWT signing key (32+ characters).                |
+| `DATABASE_URL` | No       | Postgres URL for durable data. Defaults to `/tmp` SQLite on Vercel, which is ephemeral per function instance. |
+| `CORS_ORIGINS` | No       | Only needed if the frontend is served from a different origin. |
+
+For durable production data, point `DATABASE_URL` at a hosted Postgres database
+(for example Neon or Vercel Postgres) and add a matching driver such as
+`psycopg[binary]` to `backend/requirements.txt`.
+
 ## License
 
 MIT — do whatever you like with it.
